@@ -356,12 +356,13 @@ export function create(host, opts = {}) {
     const press = eio(seg(t, 10.2, 11.0)) * (1 - eio(seg(t, 13.4, 14.0)));
     const gz = 1 - .45 * lock - .2 * press;                     // compresión de las juntas
     const zc = .016 * gz - .016;                                // la junta toca la fachada (z = 0)
-    if (t < 14.7) { bz = lerp(1.6, zc + .01, inn); by = lerp(.45, 0, eio(seg(t, 4.9, 5.6))); }
-    else { bz = lerp(zc + .01, 1.6, out); by = lerp(0, .45, eio(seg(t, 14.7, 15.2))); }
+    // entra desde la derecha (fuera de cuadro), se acerca a la fachada y baja; sale por el mismo camino
+    const slideIn = eio(seg(t, 3.6, 4.9)), slideOut = eio(seg(t, 15.0, 16.0));
+    if (t < 14.7) { bxx = lerp(3.4, 0, slideIn); bz = lerp(.9, zc + .01, eio(seg(t, 4.4, 5.6))); by = lerp(.45, 0, eio(seg(t, 4.9, 5.6))); }
+    else { bxx = lerp(0, 3.4, slideOut); bz = lerp(zc + .01, .9, eio(seg(t, 14.7, 15.5))); by = lerp(0, .45, eio(seg(t, 14.7, 15.2))); }
     if (t >= 5.6 && t < 14.7) bz = zc + .01 * (1 - eio(seg(t, 5.6, 6.0)));
-    bxx = 0;
     barrier.position.set(bxx, by, bz);
-    barrier.visible = (t > 3.85 && t < 16.05);
+    barrier.visible = (t > 3.6 && t < 16.0);
     levers.forEach(l => { l.rotation.z = l.userData.sd * lerp(-.62, 0, lock); });
     // juntas: se comprimen al bloquear y con la presión del agua
     gasketS.forEach(g => g.scale.set(1, 1, gz));
@@ -380,7 +381,7 @@ export function create(host, opts = {}) {
 
     // ---- flecha de colocación ----
     const mv = eo(seg(t, 3.9, 4.2)) * (1 - eo(seg(t, 5.3, 5.6)));
-    if (mv > 0) { const A = pr(0, QH + .35, 1.3), B = pr(0, QH + .35, .25); moveArr.setAttribute('d', `M${P(A)}L${P(B)}`); moveArr.setAttribute('opacity', mv.toFixed(3)); } else moveArr.setAttribute('opacity', 0);
+    if (mv > 0) { const A = pr(1.4, QH + .35, .9), B = pr(.15, QH + .35, .35); moveArr.setAttribute('d', `M${P(A)}L${P(B)}`); moveArr.setAttribute('opacity', mv.toFixed(3)); } else moveArr.setAttribute('opacity', 0);
     // ---- flechas de presión ----
     const arrOn = eo(seg(t, 10.2, 10.6)) * (1 - eo(seg(t, 13.0, 13.4)));
     gArr.setAttribute('opacity', arrOn.toFixed(3));
