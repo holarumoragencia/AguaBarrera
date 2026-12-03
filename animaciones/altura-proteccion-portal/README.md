@@ -4,8 +4,8 @@ Sección de la web: **"¿Por qué importa la altura de protección?"**
 
 Mockup: **Portal de entrada antiinundación**. Escena de maqueta arquitectónica: muro perimetral con el portal AquaLOCK® (hoja principal + hoja peatonal) como protagonista, y el patio interior seco con el coche estacionado.
 Loop de 10 s, con un giro de cámara sutil:
-1. El agua sube de 0 a 1,20 m.
-2. Casi cubre el coche y llega al pecho de la persona.
+1. El agua sube de 0 a 1,80 m.
+2. Cubre por completo el coche (1,48 m) y supera la altura de la persona (1,75 m).
 3. El sello perimetral del portal se ilumina y el interior de la propiedad queda seco.
 4. El agua baja y la animación vuelve a empezar.
 

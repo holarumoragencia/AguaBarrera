@@ -12,7 +12,7 @@ const C = {
   blueSoft: '#F1F3FF', orange: '#FF914D'
 };
 const FONT = '"Archivo", Roboto, Arial, sans-serif';
-const DUR = 10, HMAX = 1.2;
+const DUR = 10, HMAX = 1.8;
 const cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const seg = (t, a, b) => cl((t - a) / (b - a));
 const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -321,7 +321,7 @@ export function create(host, opts = {}) {
   const maxEl = mk('path', { fill: 'none', stroke: C.orange, 'stroke-width': 2.2, 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': '1 1' }, gA);
   const gTag = mk('g', {}, gA);
   const tagR = mk('rect', { height: 30, rx: 6, fill: C.orange }, gTag);
-  const tagT = mk('text', { 'font-family': FONT, 'font-size': 16, 'font-weight': 500, fill: '#1e1e1e' }, gTag); tagT.textContent = '1,2 m';
+  const tagT = mk('text', { 'font-family': FONT, 'font-size': 16, 'font-weight': 500, fill: '#1e1e1e' }, gTag); tagT.textContent = '1,8 m';
 
   // rótulos
   const callouts = [];
@@ -336,8 +336,8 @@ export function create(host, opts = {}) {
     const c = Object.assign({ g, ln, dot, box, t1, t2, t3, anchor, dx, dy, w: 0 }, o);
     callouts.push(c); return c;
   }
-  callout(() => per.localToWorld(new THREE.Vector3(0, 1.78, 0)), 40, -62, 'Persona · 1,75 m', 'Altura de referencia', 'El agua llega al pecho', { zAct: 1.14, tIn: .1, side: 'r' });
-  callout(() => carOut.localToWorld(new THREE.Vector3(-.2, 1.5, 0)), 50, -78, 'Coche · 1,48 m', 'Altura de referencia', 'Casi cubierto', { zAct: 1.14, tIn: .25, side: 'r' });
+  callout(() => per.localToWorld(new THREE.Vector3(0, 1.78, 0)), 40, -62, 'Persona · 1,75 m', 'Altura de referencia', 'Queda totalmente cubierta', { zAct: 1.71, tIn: .1, side: 'r' });
+  callout(() => carOut.localToWorld(new THREE.Vector3(-.2, 1.5, 0)), 50, -78, 'Coche · 1,48 m', 'Altura de referencia', 'Totalmente cubierto', { zAct: 1.44, tIn: .25, side: 'r' });
   callout(() => carIn.localToWorld(new THREE.Vector3(-.2, 1.5, 0)), 90, -20, 'Interior de la propiedad', 'Sellado perimetral AquaLOCK®', 'Seco · 0 L de filtración', { tIn: 6.0, tAct: 6.1, side: 'r' });
 
   // HUD
@@ -355,7 +355,7 @@ export function create(host, opts = {}) {
   const barW = 190;
   mk('rect', { x: hx, y: hy + 60, width: barW, height: 3, rx: 1.5, fill: C.hair }, hud);
   const barF = mk('rect', { x: hx, y: hy + 60, width: 0, height: 3, rx: 1.5, fill: C.blue }, hud);
-  const h2 = mk('text', { x: hx, y: hy + 82, 'font-family': FONT, 'font-size': 11.5, fill: C.grey }, hud); h2.textContent = 'Altura de protección AquaLOCK®: 1,2 m';
+  const h2 = mk('text', { x: hx, y: hy + 82, 'font-family': FONT, 'font-size': 11.5, fill: C.grey }, hud); h2.textContent = 'Altura de protección AquaLOCK®: 1,8 m';
   const hs = mk('g', { opacity: 0 }, hud);
   mk('circle', { cx: hx + 5, cy: hy + 105, r: 5, fill: C.blue }, hs);
   mk('path', { d: `M${hx + 2.6} ${hy + 105}l1.8 1.9 3.4-3.6`, stroke: '#fff', 'stroke-width': 1.4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, hs);
