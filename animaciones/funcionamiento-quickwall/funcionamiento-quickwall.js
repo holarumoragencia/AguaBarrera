@@ -28,7 +28,7 @@ const STEPS = [
   { t0: 3.6, t1: 8.0, kicker: 'Colocación', title: 'Se coloca con un clic, sin herramientas',
     desc: 'Se apoya en los perfiles y el mecanismo de bloqueo genera la presión de sellado. Menos de 5 minutos.' },
   { t0: 8.0, t1: 13.2, kicker: 'Sellado', title: 'El sello se comprime',
-    desc: 'Las juntas de EPDM sellan contra la fachada y el suelo, y se expanden bajo la presión del agua.' },
+    desc: 'Las juntas de EPDM sellan contra los perfiles y el suelo, y se expanden bajo la presión del agua.' },
   { t0: 13.2, t1: 17.4, kicker: 'Después', title: 'Se retira y el paso queda libre',
     desc: 'Es un único elemento: se quita en segundos, no deja umbral y se limpia con facilidad.' }
 ];
@@ -126,12 +126,12 @@ export function create(host, opts = {}) {
   const LP = { h: 1.0, back: .065, leg: .075, t: .006 };
   const lProfiles = [];
   [-1, 1].forEach(sd => {
-    const xo = sd * (QW + .004);                                     // cara interior del ala lateral
+    const xo = sd * (QW + .004);                                     // cara interior del ala lateral (borde exterior de la barrera)
     const g = new THREE.Group(); root.add(g);
-    // ala trasera (contra la pared) y ala lateral (guía)
-    const xb0 = sd < 0 ? xo - LP.back : xo, xb1 = sd < 0 ? xo : xo + LP.back;
-    box(Math.min(xb0, xb1) + (sd < 0 ? 0 : -.004), Math.max(xb0, xb1) + (sd < 0 ? .004 : 0), 0, LP.h, 0, LP.t, M.lprof, g, true);
-    const xl0 = sd < 0 ? xo - LP.t : xo, xl1 = sd < 0 ? xo : xo + LP.t;
+    // ala trasera (contra la pared, hacia el vano: queda detrás del borde de la barrera) y ala lateral (guía, del lado exterior)
+    const xb0 = xo - sd * LP.back, xb1 = xo + sd * LP.t;
+    box(Math.min(xb0, xb1), Math.max(xb0, xb1), 0, LP.h, 0, LP.t, M.lprof, g, true);
+    const xl0 = Math.min(xo, xo + sd * LP.t), xl1 = Math.max(xo, xo + sd * LP.t);
     box(xl0, xl1, 0, LP.h, 0, LP.leg, M.lprof, g, true);
     // tornillos
     [.15, .5, .85].forEach(y => rbox(xb0 + (xb1 - xb0) * .45 - .006, xb0 + (xb1 - xb0) * .45 + .006, y - .006, y + .006, LP.t, LP.t + .004, .004, M.metal, g));
@@ -151,7 +151,7 @@ export function create(host, opts = {}) {
     bx(x - .11, x - .09, QH, QH + .1, .035, .05, .006, M.metal); bx(x + .09, x + .11, QH, QH + .1, .035, .05, .006, M.metal);
     bx(x - .11, x + .11, QH + .08, QH + .1, .035, .05, .006, M.metal);
   });
-  // juntas EPDM: laterales (contra la fachada) y base (contra el suelo)
+  // juntas EPDM: laterales (contra el ala de los perfiles) y base (contra el suelo)
   const gasketS = [], gasketMat = M.rubber;
   [-1, 1].forEach(sd => {
     const gg = new THREE.Group(); barrier.add(gg);
@@ -191,7 +191,7 @@ export function create(host, opts = {}) {
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(wGeo), M.waterEdge));
     root.add(m); return { m, x0, x1, z0, z1 };
   }
-  const waters = [wbox(XL + .02, XC - .002, .078, OUT), wbox(XL + .02, -QW - .075, .002, .078), wbox(QW + .075, XC - .002, .002, .078)];
+  const waters = [wbox(XL + .02, XC - .002, .078, OUT), wbox(XL + .02, -QW - .012, .002, .078), wbox(QW + .012, XC - .002, .002, .078)];
   const nCan = document.createElement('canvas'); nCan.width = nCan.height = 256;
   { const x = nCan.getContext('2d'), img = x.createImageData(256, 256), a = Math.PI * 2 / 256;
     for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
@@ -288,8 +288,8 @@ export function create(host, opts = {}) {
     const t = txt(g, 0, 0, text, 12.5, { 'font-weight': 600 });
     labels.push({ g, ln, dot, bx: bx2, t, at, dx, dy, win, w: 0 });
   }
-  label('Perfil en L fijado a la fachada', () => new THREE.Vector3(QW + .04, .7, .03), 70, -60, [1.6, 3.6]);
-  label('Se pinta del color de la pared', () => new THREE.Vector3(QW + .04, .35, .03), 70, 50, [2.0, 3.6]);
+  label('Perfil en L fijado a la fachada', () => new THREE.Vector3(QW - .03, .7, .01), 70, -60, [1.6, 3.6]);
+  label('Se pinta del color de la pared', () => new THREE.Vector3(QW - .03, .35, .01), 70, 50, [2.0, 3.6]);
   label('Palanca de bloqueo', () => levers[1].localToWorld(new THREE.Vector3(-.2, 0, 0)), 110, -60, [5.6, 7.9]);
   label('Sin herramientas', () => new THREE.Vector3(-.42, barrier.position.y + QH + .1, barrier.position.z + .04), -70, -70, [4.4, 7.9]);
   label('Junta EPDM comprimida', () => new THREE.Vector3(QW - .05, QH - .003, barrier.position.z + .016 - .008 * (1 - .45)), -150, -40, [[9.0, 10.0], [11.8, 13.0]]);
@@ -355,7 +355,7 @@ export function create(host, opts = {}) {
     const lock = eio(seg(t, 6.0, 6.6)) * (1 - eio(seg(t, 14.2, 14.6)));
     const press = eio(seg(t, 10.2, 11.0)) * (1 - eio(seg(t, 13.4, 14.0)));
     const gz = 1 - .45 * lock - .2 * press;                     // compresión de las juntas
-    const zc = .016 * gz - .016;                                // la junta toca la fachada (z = 0)
+    const zc = .016 * gz - .016 + LP.t;                         // la junta toca el ala del perfil (z = LP.t)
     // entra desde la derecha (fuera de cuadro), se acerca a la fachada y baja; sale por el mismo camino
     const slideIn = eio(seg(t, 3.6, 4.9)), slideOut = eio(seg(t, 15.0, 16.0));
     if (t < 14.7) { bxx = lerp(3.4, 0, slideIn); bz = lerp(.9, zc + .01, eio(seg(t, 4.4, 5.6))); by = lerp(.45, 0, eio(seg(t, 4.9, 5.6))); }
